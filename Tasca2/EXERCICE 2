@@ -1,0 +1,66 @@
+-- EXERCISE 2 - Gym
+
+use Gym;
+
+
+-- 1. Create a tier field in the EQUIPMENT table. Its domain is Free, Normal and Premium.
+alter table EQUIPMENT
+add column tier enum('Free', 'Normal', 'Premium') not null; -- 1 Tier can only take these values
+
+
+-- 2. The quantity field must be equal to or greater than 3.
+alter table EQUIPMENT
+add constraint ch_quantity check (quantity >= 3); -- 2 Named so it can be removed in section 5
+
+
+-- 3. The registration date of a member must be later than March 13th, 2026.
+alter table CLIENT
+add constraint ch_registration_date check (registration_date > '2026-03-13'); -- 3 Registration after 13/03/2026
+
+
+-- 4. A rental's start time must be between 6:00 AM and 9:00 PM.
+alter table RENT
+add constraint ch_start_time check (time(start_date) between '06:00:00' and '21:00:00'); -- 4 Only the time part is checked
+
+
+-- 5. Remove the previous constraint quantity field.
+alter table EQUIPMENT
+drop check ch_quantity; -- 5 Removes the constraint created in section 2
+
+
+-- 6. Delete the phone number column of the CLIENT table.
+alter table CLIENT
+drop column phone; -- 6 Phone column deleted
+
+
+-- 7. Two equipments cannot have the same name.
+alter table EQUIPMENT
+add constraint uq_equipment_name unique (name); -- 7 Equipment name cannot be repeated
+
+
+-- 8. Change the RENT table primary key to the combination of identifier fields.
+alter table RENT
+drop primary key; -- 8 Remove the old primary key (id_rent)
+
+alter table RENT
+add primary key (id_client, id_equipment); -- 8 New composite primary key
+
+
+-- 9. One client can only have one equipment in use at a time. Create a unique index to validate that.
+create unique index uq_client_start
+on RENT (id_client, start_date); -- 9 A client cannot start two rentals at the same time
+
+
+-- 10. Rename CLIENT table to MEMBER.
+rename table CLIENT to MEMBER; -- 10 Table renamed
+
+
+-- 11. Remove the RENT table.
+drop table RENT; -- 11 Table removed
+
+
+-- 12. Create a user with your name and a password. Give SELECT and INSERT privileges on the EQUIPMENT table.
+
+create user 'joansebastia' identified by 'Task02'; -- 12 Create user
+
+grant select, insert on Gym.EQUIPMENT to 'joansebastia'; -- 12 SELECT and INSERT privileges
